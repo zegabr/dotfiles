@@ -27,35 +27,47 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6"]
 # ------------------------------------------------------------------------------
 # * Changed: Added 'layout accordion' to EVERY rule so that when a new window 
 #   is created (like pressing Cmd+N), it instantly forces the layout to stack.
+#
+# Workspaces: 1 Chrome | 2 Work web app | 3 iTerm2 | 4 Chat | 5 Duckie | 6 YouTube
 
+# Workspace 2 -> Work web app (Chrome PWA, matched by bundle id only)
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda'
+run = ['move-node-to-workspace 2', 'layout accordion']
+
+# Workspace 3 -> iTerm2
+[[on-window-detected]]
+if.app-id = 'com.googlecode.iterm2'
+run = ['move-node-to-workspace 3', 'layout accordion']
+
+# Workspace 4 -> Google Chat PWA
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome.app.pommaclcbfghclhalboakcipcmmndhcj'
-run = ['move-node-to-workspace 3', 'layout accordion']
+run = ['move-node-to-workspace 4', 'layout accordion']
 
 [[on-window-detected]]
 if.app-name-regex-substring = '(?i)chat'
-run = ['move-node-to-workspace 3', 'layout accordion']
+run = ['move-node-to-workspace 4', 'layout accordion']
 
+# Workspace 5 -> Duckie PWA
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome.app.ahdfkjhgpgcbfkeoehapbdafbjlnpejh'
-run = ['move-node-to-workspace 4', 'layout accordion']
+run = ['move-node-to-workspace 5', 'layout accordion']
 
 [[on-window-detected]]
 if.app-name-regex-substring = '(?i)duckie'
-run = ['move-node-to-workspace 4', 'layout accordion']
+run = ['move-node-to-workspace 5', 'layout accordion']
 
+# Workspace 6 -> YouTube PWA
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome.app.agimnkijcaahngcdmfeangaknmldooml'
-run = ['move-node-to-workspace 5', 'layout accordion']
+run = ['move-node-to-workspace 6', 'layout accordion']
 
 [[on-window-detected]]
 if.app-name-regex-substring = '(?i)youtube'
-run = ['move-node-to-workspace 5', 'layout accordion']
+run = ['move-node-to-workspace 6', 'layout accordion']
 
-[[on-window-detected]]
-if.app-id = 'com.googlecode.iterm2'
-run = ['move-node-to-workspace 2', 'layout accordion']
-
+# Workspace 1 -> Google Chrome (plain browser; PWAs have their own bundle ids)
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome'
 run = ['move-node-to-workspace 1', 'layout accordion']
