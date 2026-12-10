@@ -66,3 +66,31 @@ function gconfiglocal(){
     git config user.name $1
     git config user.email $2
 }
+
+# open all changed git files (modified, staged, and untracked) in neovim
+function vg() {
+    local root
+    root=$(git rev-parse --show-toplevel 2>/dev/null) || {
+        echo "Not inside a git repository"
+        return 1
+    }
+
+    local files=()
+    local f
+    while IFS= read -r f; do
+        [ -f "$root/$f" ] && files+=("$root/$f")
+    done < <(
+        {
+            git -C "$root" diff --name-only --diff-filter=d
+            git -C "$root" diff --cached --name-only --diff-filter=d
+            git -C "$root" ls-files --others --exclude-standard
+        } | sort -u
+    )
+
+    if [ ${#files[@]} -eq 0 ]; then
+        echo "No changed files to open"
+        return 0
+    fi
+
+    nvim "${files[@]}"
+}
