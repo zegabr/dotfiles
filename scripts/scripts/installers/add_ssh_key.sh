@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 read -p "Type y if you want to add another ssh for git? (y/n): " ans
 if [ "$ans" == "y" ]; then
 
@@ -22,11 +22,12 @@ IdentitiesOnly yes
 " >> ~/.ssh/config
 echo
 echo "Please check if everything is ok at ~/.ssh/config"
-gedit ~/.ssh/config &
+${EDITOR:-nvim} ~/.ssh/config
 
-    xclip -selection clipboard < ~/.ssh/id_rsa_${USER_NAME}.pub
-    if [[ $(uname -a | grep microsoft) ]]; then
-        clip.exe < ~/.ssh/id_rsa_${USER_NAME}.pub
+    if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy < ~/.ssh/id_rsa_${USER_NAME}.pub
+    elif command -v pbcopy >/dev/null 2>&1; then
+        pbcopy < ~/.ssh/id_rsa_${USER_NAME}.pub
     else
         xclip -selection clipboard < ~/.ssh/id_rsa_${USER_NAME}.pub
     fi
@@ -37,7 +38,11 @@ gedit ~/.ssh/config &
     ===================================================
     """
 
-    sensible-browser https://github.com/settings/keys
+    if command -v open >/dev/null 2>&1; then
+        open https://github.com/settings/keys
+    elif command -v xdg-open >/dev/null 2>&1; then
+        xdg-open https://github.com/settings/keys
+    fi
 
     echo """
     ===================================================

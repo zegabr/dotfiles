@@ -1,6 +1,4 @@
-#!/bin/sh
-sudo apt update -y
-sudo apt install xclip ssh-tools -y
+#!/usr/bin/env bash
 read -p "Type y if you want to setup default ssh for git? (y/n): " ans
 if [ "$ans" == "y" ]; then
 
@@ -25,8 +23,10 @@ IdentitiesOnly yes
     echo "Please check if everything is ok at ~/.ssh/config"
     nvim ~/.ssh/config
 
-    if [[ $(uname -a | grep microsoft) ]]; then
-        clip.exe < ~/.ssh/id_rsa.pub
+    if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy < ~/.ssh/id_rsa.pub
+    elif command -v pbcopy >/dev/null 2>&1; then
+        pbcopy < ~/.ssh/id_rsa.pub
     else
         xclip -selection clipboard < ~/.ssh/id_rsa.pub
     fi
@@ -44,7 +44,11 @@ IdentitiesOnly yes
     ===================================================
     """
 
-    sensible-browser https://github.com/settings/keys
+    if command -v open >/dev/null 2>&1; then
+        open https://github.com/settings/keys
+    elif command -v xdg-open >/dev/null 2>&1; then
+        xdg-open https://github.com/settings/keys
+    fi
     read -n 1 -s -r -p "Press any key to continue"
 fi
 
