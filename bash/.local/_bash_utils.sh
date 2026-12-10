@@ -6,27 +6,17 @@ alias lag='alias | grep'
 alias v='nvim'
 
 
-if [[ "$OSTYPE" == "linux-gnu"* ]] && command -v apt >/dev/null; then
+if [[ "$OSTYPE" == "linux-gnu"* ]] && command -v omarchy >/dev/null; then
     # Power profiles (requires power-profiles-daemon)
     alias bsaver='powerprofilesctl set power-saver'
     alias bbalanced='powerprofilesctl set balanced'
     alias bperf='powerprofilesctl set performance'
 
-    # APT helpers
-    alias sap='sudo apt purge -y'
-    alias sai='sudo apt install -y'
-    alias update='sudo apt update && sudo apt full-upgrade -y && sudo apt autoremove -y'
-    alias update-node='source ~/dotfiles/scripts/scripts/installers/install_node.sh'
-
-    deb-install(){
-       # deb-install telegram.deb
-       sudo dpkg -i $1
-    }
-
-    deb-uninstall(){
-        # deb-uninstall telegram
-       sudo dpkg -r $1
-    }
+    # Omarchy package manager helpers
+    alias sap='omarchy pkg drop'
+    alias sai='omarchy pkg add'
+    alias saia='omarchy pkg aur add'
+    alias update='omarchy update'
 fi
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
