@@ -28,7 +28,7 @@ hl.config({
 
 -- Slight transparency on terminals so the wallpaper/theme subtly shows through
 -- (drop Omarchy's transparent-window tag so the opaque toggle doesn't override it)
-o.window({ tag = "terminal" }, { tag = "-transparent-window", opacity = "0.85 0.80" })
+o.window({ tag = "terminal" }, { tag = "-transparent-window", opacity = "0.80 0.75" })
 
 -- Automatically stack tiled windows into a full-screen group (AeroSpace accordion parity)
 o.window({ float = false }, { group = "set" })

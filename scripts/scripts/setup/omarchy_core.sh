@@ -97,9 +97,11 @@ fi
 # Ensure ~/.local/bin scripts are executable
 chmod +x "$HOME/.local/bin/omarchy-workspace-or-spawn" "$HOME/.local/bin/xclip" 2>/dev/null || true
 
-# Enable custom Quickshell top-bar sysstats plugin, opaque windows, and nightlight
+# Enable custom Quickshell top-bar sysstats plugin, opaque windows, nightlight, and theme
 if command -v omarchy >/dev/null 2>&1; then
     omarchy plugin enable user.sysstats >/dev/null 2>&1 || true
+    omarchy theme set gruvbox >/dev/null 2>&1 || true
+    omarchy theme bg set /usr/share/omarchy/themes/last-horizon/backgrounds/4-new-horizons.jpg >/dev/null 2>&1 || true
     omarchy hyprland window transparency opaque >/dev/null 2>&1 || true
     omarchy restart hyprsunset >/dev/null 2>&1 || true
 fi
