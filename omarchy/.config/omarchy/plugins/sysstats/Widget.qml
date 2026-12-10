@@ -7,7 +7,11 @@ Item {
     id: root
 
     property int intervalMs: 2000
-    property string statsText: "CPU --% | RAM --/--G | SSD --/--G | ↓-- ↑--"
+    property int diskIntervalMs: 60000
+
+    property string cpuRamNetText: "CPU --% | RAM --/--G | ↓-- ↑--"
+    property string diskText: "SSD --/--G"
+    property string statsText: cpuRamNetText.replace(" | ↓", " | " + diskText + " | ↓")
 
     // Previous samples for delta calculations (CPU and network speed)
     property double prevCpuTotal: 0
@@ -35,19 +39,24 @@ Item {
         return Math.round(bytesPerSec / 1024) + "K";
     }
 
+    // Single awk invocation (1 fork per tick, zero disk I/O) reading /proc/*
     Process {
-        id: statsProc
+        id: fastStatsProc
         command: [
-            "sh", "-c",
-            "awk '/^cpu /{print $2,$3,$4,$5,$6,$7,$8; exit}' /proc/stat; " +
-            "awk '/MemTotal:/{t=$2} /MemAvailable:/{a=$2} END{print t, t-a}' /proc/meminfo; " +
-            "df -B1 / | awk 'NR==2{print $3, $2}'; " +
-            "awk -F'[: ]+' '/wl[a-z0-9]+:/{rx+=$3; tx+=$11} END{print rx+0, tx+0}' /proc/net/dev"
+            "awk",
+            "FILENAME==\"/proc/stat\" && /^cpu /{c=$2\" \"$3\" \"$4\" \"$5\" \"$6\" \"$7\" \"$8} " +
+            "FILENAME==\"/proc/meminfo\" && /^MemTotal:/{mt=$2} " +
+            "FILENAME==\"/proc/meminfo\" && /^MemAvailable:/{ma=$2} " +
+            "FILENAME==\"/proc/net/dev\" && /wl[a-z0-9]+:/{sub(/^[^:]+:/,\"\"); split($0,a); rx+=a[1]; tx+=a[9]} " +
+            "END{print c; print mt+0, (mt-ma)+0; print rx+0, tx+0}",
+            "/proc/stat",
+            "/proc/meminfo",
+            "/proc/net/dev"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = this.text.trim().split("\n");
-                if (lines.length < 4) return;
+                if (lines.length < 3) return;
 
                 // 1. CPU %
                 const cpuParts = lines[0].trim().split(/\s+/).map(Number);
@@ -67,13 +76,8 @@ Item {
                 const memTotalG = ((memParts[0] || 0) / 1048576).toFixed(0);
                 const memUsedG = ((memParts[1] || 0) / 1048576).toFixed(1);
 
-                // 3. Disk used/total (GB)
-                const diskParts = lines[2].trim().split(/\s+/).map(Number);
-                const diskUsedG = Math.round((diskParts[0] || 0) / 1073741824);
-                const diskTotalG = Math.round((diskParts[1] || 0) / 1073741824);
-
-                // 4. Wi-Fi download / upload speed
-                const netParts = lines[3].trim().split(/\s+/).map(Number);
+                // 3. Wi-Fi download / upload speed
+                const netParts = lines[2].trim().split(/\s+/).map(Number);
                 const rxBytes = netParts[0] || 0;
                 const txBytes = netParts[1] || 0;
                 const now = Date.now();
@@ -88,11 +92,26 @@ Item {
                 root.prevTxBytes = txBytes;
                 root.prevNetTime = now;
 
-                root.statsText =
+                root.cpuRamNetText =
                     "CPU " + cpuPct + "% | " +
                     "RAM " + memUsedG + "/" + memTotalG + "G | " +
-                    "SSD " + diskUsedG + "/" + diskTotalG + "G | " +
                     "↓" + rxSpeed + " ↑" + txSpeed;
+            }
+        }
+    }
+
+    // Separate slower poll (60s) for root disk usage
+    Process {
+        id: diskProc
+        command: ["df", "-B1", "/"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = this.text.trim().split("\n");
+                if (lines.length < 2) return;
+                const parts = lines[1].trim().split(/\s+/);
+                const diskUsedG = Math.round((Number(parts[2]) || 0) / 1073741824);
+                const diskTotalG = Math.round((Number(parts[1]) || 0) / 1073741824);
+                root.diskText = "SSD " + diskUsedG + "/" + diskTotalG + "G";
             }
         }
     }
@@ -103,8 +122,20 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (!statsProc.running) {
-                statsProc.running = true;
+            if (!fastStatsProc.running) {
+                fastStatsProc.running = true;
+            }
+        }
+    }
+
+    Timer {
+        interval: root.diskIntervalMs
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            if (!diskProc.running) {
+                diskProc.running = true;
             }
         }
     }
