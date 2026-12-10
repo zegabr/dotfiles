@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "user.sysstats",
+  "name": "System Stats",
+  "version": "1.0.0",
+  "author": "zegabr",
+  "description": "Displays CPU %, RAM used/total, Disk used/total, and Wi-Fi download/upload speed.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "System Stats",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "intervalMs": 2000
+    },
+    "schema": [
+      {
+        "key": "intervalMs",
+        "type": "number",
+        "label": "Refresh interval (ms)"
+      }
+    ]
+  }
+}

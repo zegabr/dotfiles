@@ -16,13 +16,20 @@ My dotfiles manager.
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/installers/add_ssh_key.sh)`
 
 ## You only need one of the following
-### 1- For debian based desktops core features like tmux, nvim, and CLI tools:
+### 1- For Omarchy Linux (Arch + Hyprland + Quickshell):
+Core setup (missing CLI/dev tools, upgrade-proof Neovim override without LazyVim, AeroSpace-style Hyprland bindings, Quickshell top bar with system stats):
+`bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/omarchy_core.sh)`
+
+Extra setup (Windows dual-boot clock fix, AMD gaming via Steam/Heroic, Google Chrome, Discord, Telegram, qBittorrent, Pandoc, Impression):
+`bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/omarchy_extra.sh)`
+
+### 2- For debian based desktops core features like tmux, nvim, and CLI tools:
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/core.sh)`
 
-### 2- For WSL setup with core features:
+### 3- For WSL setup with core features:
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/wsl.sh)`
 
-### 3- For macOS setup with core features:
+### 4- For macOS setup with core features:
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/macos_core.sh)`
 
 ## TODO:

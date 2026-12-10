@@ -1,0 +1,11 @@
+#!/bin/sh
+# xclip compatibility wrapper for Wayland / Omarchy using native wl-copy / wl-paste
+# Mirrors macos/.local/bin/xclip so tmux.conf and SSH scripts work identically.
+
+if [ -t 0 ]; then
+    # Terminal input (no pipe): paste to stdout
+    exec wl-paste --no-newline
+else
+    # Piped input: copy stdin to system clipboard
+    exec wl-copy
+fi

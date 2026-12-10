@@ -1,0 +1,151 @@
+#!/bin/bash
+set -euo pipefail
+
+# ==============================================================================
+# Omarchy Linux Extra Setup
+# Interactive setup for dual-boot clock fix, AMD GPU gaming (Steam/Heroic),
+# Google Chrome, and optional desktop apps.
+# Already pre-installed by Omarchy (not prompted): Docker, LibreOffice, Chromium,
+# Alacritty, AMD Mesa/Vulkan drivers.
+# ==============================================================================
+
+pkg_add() {
+    if command -v omarchy >/dev/null 2>&1; then
+        omarchy pkg add "$@"
+    else
+        sudo pacman -S --needed --noconfirm "$@"
+    fi
+}
+
+aur_add() {
+    if command -v yay >/dev/null 2>&1; then
+        yay -S --needed --noconfirm "$@"
+    elif command -v paru >/dev/null 2>&1; then
+        paru -S --needed --noconfirm "$@"
+    else
+        echo "Warning: neither yay nor paru found to install AUR package(s): $*"
+        return 1
+    fi
+}
+
+ask_yn() {
+    local prompt="$1"
+    local ans
+    read -rp "$prompt (y/<anything else>): " ans
+    [ "$ans" = "y" ]
+}
+
+DUALBOOT_CLOCK=0
+echo ""
+echo "[Dual-Boot Clock Fix] Windows stores hardware clock (RTC) in local time while Linux uses UTC."
+echo "  Needed if dual-booting Windows + Omarchy to prevent clock jumps and Limine snapshot timestamp issues."
+ask_yn "Apply Windows dual-boot RTC local-time fix?" && DUALBOOT_CLOCK=1
+
+STEAM=0
+echo ""
+echo "[Steam + Proton (AMD GPU)] Valve's storefront + Proton compatibility layer for Windows games."
+echo "  Also installs 32-bit multilib & AMD Vulkan libs (lib32-vulkan-radeon). Covers ~90% of PC gaming."
+ask_yn "Install Steam (via Omarchy gaming setup)?" && STEAM=1
+
+HEROIC=0
+echo ""
+echo "[Heroic Games Launcher] Open-source launcher for Epic Games, GOG, and Amazon Prime Gaming."
+echo "  Manages Wine/Proton per game automatically (no need for Lutris/manual Wine for these stores)."
+ask_yn "Install Heroic Games Launcher?" && HEROIC=1
+
+PROTONUP=0
+echo ""
+echo "[ProtonUp-Qt] Small GUI tool to download community GE-Proton builds (adds extra video codecs)."
+echo "  Optional: only needed if a specific game has broken cutscenes or ProtonDB recommends GE-Proton."
+ask_yn "Install ProtonUp-Qt?" && PROTONUP=1
+
+CHROME=0
+echo ""
+echo "[Google Chrome] Full Google Chrome browser (Omarchy ships Chromium by default)."
+echo "  Recommended if you want Super+1 to open Google Chrome instead of Chromium."
+ask_yn "Install Google Chrome?" && CHROME=1
+
+DISCORD=0
+echo ""
+ask_yn "Install Discord?" && DISCORD=1
+
+TELEGRAM=0
+echo ""
+ask_yn "Install Telegram Desktop?" && TELEGRAM=1
+
+QBITTORRENT=0
+echo ""
+ask_yn "[DON'T INSTALL IN CORP DEVICES] Install qBittorrent?" && QBITTORRENT=1
+
+PANDOC=0
+echo ""
+ask_yn "Install Pandoc?" && PANDOC=1
+
+IMPRESSION=0
+echo ""
+echo "[Impression] Simple GTK GUI USB ISO flasher (pick ISO -> pick USB -> Flash; Arch equivalent of mintstick)."
+ask_yn "Install Impression (USB ISO flasher)?" && IMPRESSION=1
+
+# --- Execute selected steps ---
+
+if [ "$DUALBOOT_CLOCK" = 1 ]; then
+    sudo timedatectl set-local-rtc 1 --adjust-system-clock
+fi
+
+if [ "$STEAM" = 1 ]; then
+    echo "----- Checking AMD GPU -----"
+    lspci | grep -iE 'VGA|3D|Display' || true
+
+    # Prefer Omarchy's built-in Steam/gaming installer if exposed via CLI,
+    # otherwise fall back to Arch packages + AMD 32-bit Vulkan drivers.
+    if command -v omarchy-install-steam >/dev/null 2>&1; then
+        omarchy-install-steam
+    elif command -v omarchy >/dev/null 2>&1 && omarchy install steam --help >/dev/null 2>&1; then
+        omarchy install steam
+    else
+        pkg_add steam lib32-vulkan-radeon vulkan-radeon
+    fi
+fi
+
+if [ "$HEROIC" = 1 ]; then
+    if command -v omarchy-install-heroic >/dev/null 2>&1; then
+        omarchy-install-heroic
+    else
+        aur_add heroic-games-launcher-bin
+    fi
+fi
+
+if [ "$PROTONUP" = 1 ]; then
+    aur_add protonup-qt-bin
+fi
+
+if [ "$CHROME" = 1 ]; then
+    if ! command -v google-chrome-stable >/dev/null 2>&1; then
+        aur_add google-chrome
+    fi
+fi
+
+if [ "$DISCORD" = 1 ]; then
+    pkg_add discord
+fi
+
+if [ "$TELEGRAM" = 1 ]; then
+    pkg_add telegram-desktop
+fi
+
+if [ "$QBITTORRENT" = 1 ]; then
+    pkg_add qbittorrent
+fi
+
+if [ "$PANDOC" = 1 ]; then
+    pkg_add pandoc
+fi
+
+if [ "$IMPRESSION" = 1 ]; then
+    pkg_add impression || aur_add impression
+fi
+
+echo ""
+echo "=========================================================================="
+echo "Omarchy extra setup complete!"
+echo "=========================================================================="

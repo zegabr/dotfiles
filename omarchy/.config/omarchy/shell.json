@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "bar": {
+    "position": "top",
+    "layout": {
+      "left": ["omarchy.menu", "workspaces"],
+      "center": ["clock"],
+      "right": ["user.sysstats", "bluetooth", "network", "battery"]
+    }
+  },
+  "plugins": {
+    "enabled": [
+      "omarchy.bar",
+      "omarchy.clock",
+      "user.sysstats"
+    ]
+  }
+}

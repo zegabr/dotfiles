@@ -6,6 +6,11 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
   directories+=(macos)
 fi
 
+# stow Omarchy-specific additions only when running on Omarchy Linux
+if [[ -d /usr/share/omarchy ]] || command -v omarchy >/dev/null 2>&1; then
+  directories+=(omarchy)
+fi
+
 # iterate over the list of directories
 for dir in ${directories[@]}
 do

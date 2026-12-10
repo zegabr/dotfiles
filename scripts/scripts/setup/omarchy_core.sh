@@ -1,0 +1,132 @@
+#!/bin/bash
+set -euo pipefail
+
+# ==============================================================================
+# Omarchy Linux Core Setup
+# Installs only what Omarchy doesn't already ship, replaces omarchy-nvim
+# (LazyVim) with standalone Arch neovim + your stowed nvim config, and links
+# dotfiles (including the omarchy/ Hyprland & Quickshell bar overrides).
+# ==============================================================================
+
+pkg_add() {
+    if command -v omarchy >/dev/null 2>&1; then
+        omarchy pkg add "$@"
+    else
+        sudo pacman -S --needed --noconfirm "$@"
+    fi
+}
+
+pkg_drop() {
+    if command -v omarchy >/dev/null 2>&1; then
+        omarchy pkg drop "$@" || true
+    else
+        sudo pacman -Rns --noconfirm "$@" || true
+    fi
+}
+
+mkdir -p ~/Downloads
+cd ~/Downloads
+
+# --- 1. Core CLI & Dev tools not pre-installed by Omarchy ---
+# Already shipped by Omarchy (skipped): btop, curl, fd, fzf, git, jq, ripgrep,
+# starship, unzip, wget, zip, fastfetch, docker, libreoffice, chromium, AMD Mesa/Vulkan.
+CORE_PKGS=(
+    cmake
+    nodejs
+    npm
+    python
+    stow
+    tidy
+    tmux
+    tree
+    unar
+)
+
+# Install wl-clipboard / alacritty only if not already present
+if ! command -v wl-copy >/dev/null 2>&1; then
+    CORE_PKGS+=(wl-clipboard)
+fi
+if ! command -v alacritty >/dev/null 2>&1; then
+    CORE_PKGS+=(alacritty)
+fi
+
+pkg_add "${CORE_PKGS[@]}"
+
+# --- 2. Upgrade-proof Neovim override (drop LazyVim, keep standalone Neovim) ---
+# Omarchy bundles LazyVim via the `omarchy-nvim` package. Dropping `omarchy-nvim`
+# and installing standalone `neovim` (Arch extra ships 0.12+, meeting your vim.pack
+# requirement) ensures `omarchy update` never restores LazyVim over your config.
+pkg_drop omarchy-nvim
+pkg_add neovim
+
+# Clean any stock LazyVim config/state left behind before stowing dotfiles
+if [ -e "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+    mv "$HOME/.config/nvim" "$HOME/.config/nvim.omarchy.bak"
+fi
+rm -rf "$HOME/.local/share/nvim/lazy"
+
+# Make Neovim the default editor if uwsm defaults file exists
+if [ -f "$HOME/.config/uwsm/default" ]; then
+    if grep -q '^export EDITOR=' "$HOME/.config/uwsm/default"; then
+        sed -i 's/^export EDITOR=.*/export EDITOR=nvim/' "$HOME/.config/uwsm/default"
+    else
+        echo 'export EDITOR=nvim' >> "$HOME/.config/uwsm/default"
+    fi
+fi
+
+# --- 3. Back up conflicting stock Omarchy dotfiles before stowing ---
+CONFLICT_FILES=(
+    "$HOME/.config/btop/btop.conf"
+    "$HOME/.config/starship.toml"
+    "$HOME/.config/hypr/bindings.lua"
+    "$HOME/.config/hypr/looknfeel.lua"
+    "$HOME/.config/omarchy/shell.json"
+)
+for f in "${CONFLICT_FILES[@]}"; do
+    if [ -e "$f" ] && [ ! -L "$f" ]; then
+        mv "$f" "${f}.omarchy.bak"
+    fi
+done
+
+# --- 4. Clone & symlink dotfiles (auto-stows `omarchy` package via install.sh) ---
+if [ -d "$HOME/dotfiles" ]; then
+    (cd "$HOME/dotfiles" && source install.sh)
+else
+    bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/installers/install_dotfiles.sh)
+fi
+
+# Ensure ~/.local/bin scripts are executable
+chmod +x "$HOME/.local/bin/omarchy-workspace-or-spawn" "$HOME/.local/bin/xclip" 2>/dev/null || true
+
+# Enable custom Quickshell top-bar sysstats plugin if omarchy CLI supports it
+if command -v omarchy >/dev/null 2>&1; then
+    omarchy plugin enable user.sysstats >/dev/null 2>&1 || true
+fi
+
+# --- 5. Shell & personal notes setup ---
+if [ -f "$HOME/.ssh/config" ] && grep -q zegabr "$HOME/.ssh/config"; then
+    cd "$HOME"
+    if [ ! -d "$HOME/notes" ]; then
+        git clone git@github.com:zegabr/notes.git
+    fi
+fi
+
+if [ ! -f "$HOME/.bash_aliases_work" ]; then
+    echo -e "#!/bin/bash\n" > "$HOME/.bash_aliases_work"
+fi
+
+# Only append `source ~/.bash_aliases` if ~/.bashrc doesn't already source it
+touch "$HOME/.bashrc"
+if ! grep -Eq '(\.|source)[[:space:]]+(~|\$HOME)?/?\.bash_aliases' "$HOME/.bashrc"; then
+    echo -e "\nsource ~/.bash_aliases" >> "$HOME/.bashrc"
+fi
+
+cd "$HOME/dotfiles"
+
+echo ""
+echo "=========================================================================="
+echo "Omarchy core setup complete!"
+echo "Neovim version: $(nvim --version | head -n 1)"
+echo "Next step: run omarchy_extra.sh for Gaming (Steam/Heroic), Chrome, and apps:"
+echo "  bash ~/dotfiles/scripts/scripts/setup/omarchy_extra.sh"
+echo "=========================================================================="
