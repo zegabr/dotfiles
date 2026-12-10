@@ -65,20 +65,18 @@ if [ -e "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
 fi
 rm -rf "$HOME/.local/share/nvim/lazy"
 
-# Make Neovim the default editor if uwsm defaults file exists
-if [ -f "$HOME/.config/uwsm/default" ]; then
-    if grep -q '^export EDITOR=' "$HOME/.config/uwsm/default"; then
-        sed -i 's/^export EDITOR=.*/export EDITOR=nvim/' "$HOME/.config/uwsm/default"
-    else
-        echo 'export EDITOR=nvim' >> "$HOME/.config/uwsm/default"
-    fi
+# Make Neovim the default editor via Omarchy CLI
+if command -v omarchy >/dev/null 2>&1; then
+    omarchy default editor nvim || true
 fi
 
 # --- 3. Back up conflicting stock Omarchy dotfiles before stowing ---
 CONFLICT_FILES=(
-    "$HOME/.config/btop/btop.conf"
     "$HOME/.config/starship.toml"
+    "$HOME/.config/hypr/autostart.lua"
     "$HOME/.config/hypr/bindings.lua"
+    "$HOME/.config/hypr/hyprsunset.conf"
+    "$HOME/.config/hypr/input.lua"
     "$HOME/.config/hypr/looknfeel.lua"
     "$HOME/.config/omarchy/shell.json"
 )
@@ -98,9 +96,11 @@ fi
 # Ensure ~/.local/bin scripts are executable
 chmod +x "$HOME/.local/bin/omarchy-workspace-or-spawn" "$HOME/.local/bin/xclip" 2>/dev/null || true
 
-# Enable custom Quickshell top-bar sysstats plugin if omarchy CLI supports it
+# Enable custom Quickshell top-bar sysstats plugin, opaque windows, and nightlight
 if command -v omarchy >/dev/null 2>&1; then
     omarchy plugin enable user.sysstats >/dev/null 2>&1 || true
+    omarchy hyprland window transparency opaque >/dev/null 2>&1 || true
+    omarchy restart hyprsunset >/dev/null 2>&1 || true
 fi
 
 # --- 5. Shell & personal notes setup ---

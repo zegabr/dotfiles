@@ -4,7 +4,7 @@
     "layout": {
       "center": [
         {
-          "format": "dd/MMM/yy HH:mm",
+          "format": "ddd dd/MMM/yy HH:mm",
           "id": "omarchy.clock"
         }
       ],
@@ -24,16 +24,13 @@
     "position": "top"
   },
   "dock": {
-    "pinned": [
-      "omarchy-browser",
-      "omarchy-terminal",
-      "folio",
-      "omarchy-agent",
-      "omacalc",
-      "omawrite",
-      "cliamp",
-      "Game Vibes"
-    ]
+    "pinned": [],
+    "position": "left",
+    "visibility": "hidden"
+  },
+  "idle": {
+    "lock": 600,
+    "screensaver": 0
   },
   "plugins": [],
   "version": 1

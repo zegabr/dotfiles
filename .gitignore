@@ -12,4 +12,5 @@ bash/.local/share/
 bash/.local/state/
 terminal/**/btop*
 *btop.conf
+*.log
 .DS_Store

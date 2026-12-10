@@ -9,17 +9,17 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 brew update
-brew install bash -y
-brew install stow -y
-brew install macmon -y
-brew install neovim -y
-brew install fd -y
-brew install rg -y
-brew install fzf -y
-brew install node -y
-brew install --cask maccy -y
-brew install --cask nikitabobko/tap/aerospace -y
-brew install --cask iterm2 -y
+brew install bash
+brew install stow
+brew install macmon
+brew install neovim
+brew install fd
+brew install rg
+brew install fzf
+brew install node
+brew install --cask maccy
+brew install --cask nikitabobko/tap/aerospace
+brew install --cask iterm2
 
 
 if [ "$SHELL" != "/opt/homebrew/bin/bash" ] && [ -f /opt/homebrew/bin/bash ]; then

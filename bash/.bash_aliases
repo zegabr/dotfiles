@@ -29,15 +29,18 @@ bind 'set show-all-if-ambiguous on'
 
 alias jet='$HOME/.local/bin/agy'
 
-# a ()
-# {
-#     FUNCTIONS=$(declare -f | grep "()" | awk '{print $1}' | awk '!/^_/ && !/[=;]/ && !/local/ && !/eval/ {print $0}')
-#     ALIASES=$(alias | awk '{print $2}' | awk -F'=' '{print $1}')
-#     SELECTED=$(echo "$FUNCTIONS\n$ALIASES" | fzf)
-#     echo $SELECTED
-#     eval $SELECTED
-# }
-# bind '"\C-p":"a\n"'
+# Omarchy defines `alias a='omarchy-agent --inline'`; unalias it before defining
+# the `a()` function so bash doesn't expand `a` into a syntax error.
+unalias a 2>/dev/null || true
+a ()
+{
+    FUNCTIONS=$(declare -f | grep "()" | awk '{print $1}' | awk '!/^_/ && !/[=;]/ && !/local/ && !/eval/ {print $0}')
+    ALIASES=$(alias | awk '{print $2}' | awk -F'=' '{print $1}')
+    SELECTED=$(printf '%s\n%s\n' "$FUNCTIONS" "$ALIASES" | fzf)
+    echo "$SELECTED"
+    eval "$SELECTED"
+}
+bind '"\C-p":"a\n"'
 
 
 if [ -f ~/.bash_aliases_work ]; then
