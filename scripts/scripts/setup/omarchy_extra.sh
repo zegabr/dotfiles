@@ -59,6 +59,11 @@ echo "[ProtonUp-Qt] Small GUI tool to download community GE-Proton builds (adds 
 echo "  Optional: only needed if a specific game has broken cutscenes or ProtonDB recommends GE-Proton."
 ask_yn "Install ProtonUp-Qt?" && PROTONUP=1
 
+# TODO: Switch from Omarchy's Discord web app to the native Discord client once
+# Project Phoenix (Discord's Rust + GPUI desktop rewrite) ships publicly.
+# Status / announcements:
+#   - Discord CTO (Stanislav Vishnevskiy): https://x.com/svishnevskiy
+#   - Discord Engineering Blog: https://discord.com/category/engineering
 DISCORD=0
 echo ""
 echo "[Discord (native desktop app)] Omarchy already includes a Discord web app."
