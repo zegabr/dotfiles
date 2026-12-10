@@ -26,8 +26,9 @@ hl.config({
     },
 })
 
+-- Automatically stack tiled windows into a full-screen group (AeroSpace accordion parity)
+o.window({ float = false }, { group = "set" })
+
 -- Route designated apps to their dedicated workspaces (matching AeroSpace rules)
-if hl.windowrule then
-    hl.windowrule({ match = { class = "^(google-chrome|Google-chrome|chromium)$" }, workspace = "1" })
-    hl.windowrule({ match = { class = "^(Alacritty|alacritty)$" }, workspace = "2" })
-end
+o.window("^(google-chrome|Google-chrome|chromium)$", { workspace = "1" })
+o.window("^(Alacritty|alacritty)$", { workspace = "2" })

@@ -6,8 +6,8 @@ if [ -z "$WS" ]; then
     exit 0
 fi
 
-# Switch to the target workspace first
-hyprctl dispatch workspace "$WS" >/dev/null 2>&1 || true
+# Switch to the target workspace first (Hyprland Lua dispatch syntax)
+hyprctl dispatch "hl.dsp.focus({ workspace = \"$WS\" })" >/dev/null 2>&1 || true
 
 # Query Hyprland for the window count on the target workspace
 WINDOW_COUNT=$(hyprctl workspaces -j 2>/dev/null | jq -r --argjson ws "$WS" '.[] | select(.id == $ws) | .windows' || echo "")
@@ -18,16 +18,16 @@ if [ "$WINDOW_COUNT" = "0" ]; then
     case "$WS" in
         1)  # Workspace 1 -> Google Chrome (fallback to Chromium if not installed)
             if command -v google-chrome-stable >/dev/null 2>&1; then
-                hyprctl dispatch exec "google-chrome-stable --new-window" >/dev/null 2>&1
+                uwsm-app -- google-chrome-stable --new-window >/dev/null 2>&1 &
             elif command -v google-chrome >/dev/null 2>&1; then
-                hyprctl dispatch exec "google-chrome --new-window" >/dev/null 2>&1
+                uwsm-app -- google-chrome --new-window >/dev/null 2>&1 &
             elif command -v chromium >/dev/null 2>&1; then
-                hyprctl dispatch exec "chromium --new-window" >/dev/null 2>&1
+                uwsm-app -- chromium --new-window >/dev/null 2>&1 &
             fi
             ;;
         2)  # Workspace 2 -> Alacritty
             if command -v alacritty >/dev/null 2>&1; then
-                hyprctl dispatch exec "alacritty" >/dev/null 2>&1
+                uwsm-app -- alacritty >/dev/null 2>&1 &
             fi
             ;;
         *)  # Other workspaces: unassigned

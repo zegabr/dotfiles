@@ -1,24 +1,40 @@
 {
-  "version": 1,
   "bar": {
-    "position": "top",
     "background": "opaque",
     "layout": {
-      "left": ["omarchy.menu", "workspaces"],
       "center": [
         {
-          "id": "omarchy.clock",
-          "format": "dd/MMM/yy HH:mm"
+          "format": "dd/MMM/yy HH:mm",
+          "id": "omarchy.clock"
         }
       ],
-      "right": ["user.sysstats", "bluetooth", "network", "battery"]
-    }
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        "omarchy.menu",
+        "workspaces"
+      ],
+      "right": [
+        "user.sysstats",
+        "bluetooth",
+        "network",
+        "battery"
+      ]
+    },
+    "position": "top"
   },
-  "plugins": {
-    "enabled": [
-      "omarchy.bar",
-      "omarchy.clock",
-      "user.sysstats"
+  "dock": {
+    "pinned": [
+      "omarchy-browser",
+      "omarchy-terminal",
+      "folio",
+      "omarchy-agent",
+      "omacalc",
+      "omawrite",
+      "cliamp",
+      "Game Vibes"
     ]
-  }
+  },
+  "plugins": [],
+  "version": 1
 }

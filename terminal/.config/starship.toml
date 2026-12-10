@@ -1,4 +1,4 @@
-fmrmat = """
+format = """
 $username\
 $hostname\
 $directory\
@@ -9,7 +9,7 @@ $git_commit\
 $git_state\
 $git_metrics\
 $git_status\
-$oython\
+$python\
 $hg_branch\
 $docker_context\
 $terraform\

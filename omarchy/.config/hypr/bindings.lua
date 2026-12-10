@@ -6,17 +6,49 @@
 --   - Super + 3..9: Omarchy defaults (switch to workspace 3..9)
 --   - Super + Shift + 1..9: Omarchy defaults (move window to workspace 1..9)
 --   - Super + Left / Right: Cycle full-screen stacked windows in workspace
+--   - Super + N: Open a new stacked full-screen window of the current app
 -- ==============================================================================
 
--- Override Super + 1 / Super + 2 to switch workspace & spawn designated app if empty
-hl.unbind("SUPER + 1")
-o.bind("SUPER + 1", "Workspace 1 (Chrome)", "$HOME/.local/bin/omarchy-workspace-or-spawn 1")
+local function workspace_or_spawn(slot, cmd)
+  local focus_ws = o.workspaces.focus(slot)
+  return function()
+    focus_ws()
+    local ws = hl.get_active_workspace()
+    if not ws or (ws.windows or 0) == 0 then
+      hl.exec_cmd(cmd)
+    end
+  end
+end
 
-hl.unbind("SUPER + 2")
-o.bind("SUPER + 2", "Workspace 2 (Alacritty)", "$HOME/.local/bin/omarchy-workspace-or-spawn 2")
+local function spawn_new_current_app()
+  local win = hl.get_active_window()
+  local class = win and (win.class or "") or ""
+
+  if class:match("^[gG]oogle%-chrome$") or class:match("^[cC]hromium$") then
+    hl.exec_cmd(o.launch("google-chrome-stable --new-window"))
+  elseif class:match("^[aA]lacritty$") then
+    hl.exec_cmd(o.launch("alacritty"))
+  elseif class ~= "" and o.cmd_present(class:lower()) then
+    hl.exec_cmd(o.launch(class:lower()))
+  else
+    -- Empty workspace fallback for designated workspaces
+    local ws = hl.get_active_workspace()
+    if ws and ws.id == 1 then
+      hl.exec_cmd(o.launch("google-chrome-stable --new-window"))
+    elseif ws and ws.id == 2 then
+      hl.exec_cmd(o.launch("alacritty"))
+    end
+  end
+end
+
+-- Override Super + 1 / Super + 2 (bound by keycode in Omarchy's tiling.lua)
+-- to switch workspace & spawn designated app if empty
+o.rebind("SUPER + code:10", "Workspace 1 (Chrome)", workspace_or_spawn(1, o.launch("google-chrome-stable --new-window")))
+o.rebind("SUPER + code:11", "Workspace 2 (Alacritty)", workspace_or_spawn(2, o.launch("alacritty")))
 
 -- Swap between full-screen stacked windows inside the current workspace
-hl.unbind("SUPER + LEFT")
-hl.unbind("SUPER + RIGHT")
-o.bind("SUPER + LEFT", "Previous window in workspace", "hyprctl dispatch changegroupactive b")
-o.bind("SUPER + RIGHT", "Next window in workspace", "hyprctl dispatch changegroupactive f")
+o.rebind("SUPER + LEFT", "Previous window in workspace", hl.dsp.group.prev())
+o.rebind("SUPER + RIGHT", "Next window in workspace", hl.dsp.group.next())
+
+-- Open a new stacked full-screen window of the current app
+o.bind("SUPER + N", "New window of current app", spawn_new_current_app)
