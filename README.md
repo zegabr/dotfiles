@@ -20,7 +20,7 @@ My dotfiles manager.
 Core setup (missing CLI/dev tools, upgrade-proof Neovim override without LazyVim, AeroSpace-style Hyprland bindings, Quickshell top bar with system stats):
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/omarchy_core.sh)`
 
-Extra setup (Windows dual-boot clock fix, AMD gaming via Steam/Heroic, Google Chrome, Discord, Telegram, qBittorrent, Pandoc, Impression):
+Extra setup (Windows dual-boot clock fix, AMD gaming via Steam/Heroic, native Discord, Telegram, qBittorrent, Pandoc, Impression):
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/omarchy_extra.sh)`
 
 ### 2- For debian based desktops core features like tmux, nvim, and CLI tools:

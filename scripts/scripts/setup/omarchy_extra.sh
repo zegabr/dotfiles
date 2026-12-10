@@ -4,9 +4,9 @@ set -euo pipefail
 # ==============================================================================
 # Omarchy Linux Extra Setup
 # Interactive setup for dual-boot clock fix, AMD GPU gaming (Steam/Heroic),
-# Google Chrome, and optional desktop apps.
-# Already pre-installed by Omarchy (not prompted): Docker, LibreOffice, Chromium,
-# Alacritty, AMD Mesa/Vulkan drivers.
+# and optional desktop apps.
+# Already pre-installed by Omarchy (not prompted): Google Chrome, Docker,
+# LibreOffice, Alacritty, AMD Mesa/Vulkan drivers (and a Discord web app).
 # ==============================================================================
 
 pkg_add() {
@@ -59,15 +59,11 @@ echo "[ProtonUp-Qt] Small GUI tool to download community GE-Proton builds (adds 
 echo "  Optional: only needed if a specific game has broken cutscenes or ProtonDB recommends GE-Proton."
 ask_yn "Install ProtonUp-Qt?" && PROTONUP=1
 
-CHROME=0
-echo ""
-echo "[Google Chrome] Full Google Chrome browser (Omarchy ships Chromium by default)."
-echo "  Recommended if you want Super+1 to open Google Chrome instead of Chromium."
-ask_yn "Install Google Chrome?" && CHROME=1
-
 DISCORD=0
 echo ""
-ask_yn "Install Discord?" && DISCORD=1
+echo "[Discord (native desktop app)] Omarchy already includes a Discord web app."
+echo "  Only install the native app if you want native features like global Push-to-Talk."
+ask_yn "Install native Discord desktop app?" && DISCORD=1
 
 TELEGRAM=0
 echo ""
@@ -117,12 +113,6 @@ fi
 
 if [ "$PROTONUP" = 1 ]; then
     aur_add protonup-qt-bin
-fi
-
-if [ "$CHROME" = 1 ]; then
-    if ! command -v google-chrome-stable >/dev/null 2>&1; then
-        aur_add google-chrome
-    fi
 fi
 
 if [ "$DISCORD" = 1 ]; then
