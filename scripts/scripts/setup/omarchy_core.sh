@@ -79,6 +79,7 @@ CONFLICT_FILES=(
     "$HOME/.config/hypr/input.lua"
     "$HOME/.config/hypr/looknfeel.lua"
     "$HOME/.config/omarchy/shell.json"
+    "$HOME/.config/tmux/tmux.conf"
 )
 for f in "${CONFLICT_FILES[@]}"; do
     if [ -e "$f" ] && [ ! -L "$f" ]; then
