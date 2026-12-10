@@ -3,8 +3,8 @@ set -euo pipefail
 
 # ==============================================================================
 # Omarchy Linux Extra Setup
-# Interactive setup for dual-boot clock fix, AMD GPU gaming (Steam/Heroic),
-# and optional desktop apps.
+# Interactive setup for dual-boot clock fix, dev environments (Go, Rust),
+# AMD GPU gaming (Steam/Heroic), and optional desktop apps.
 # Already pre-installed by Omarchy (not prompted): Google Chrome, Docker,
 # LibreOffice, Alacritty, AMD Mesa/Vulkan drivers (and a Discord web app).
 # ==============================================================================
@@ -40,6 +40,16 @@ echo ""
 echo "[Dual-Boot Clock Fix] Windows stores hardware clock (RTC) in local time while Linux uses UTC."
 echo "  Needed if dual-booting Windows + Omarchy to prevent clock jumps and Limine snapshot timestamp issues."
 ask_yn "Apply Windows dual-boot RTC local-time fix?" && DUALBOOT_CLOCK=1
+
+GO_DEV=0
+echo ""
+echo "[Go (via Omarchy dev-env / mise)] Installs Go globally and updates automatically with 'omarchy update'."
+ask_yn "Install Go dev environment?" && GO_DEV=1
+
+RUST_DEV=0
+echo ""
+echo "[Rust (via Omarchy dev-env / rustup)] Installs clang + Rust via rustup (update manually with 'rustup update')."
+ask_yn "Install Rust dev environment?" && RUST_DEV=1
 
 STEAM=0
 echo ""
@@ -91,6 +101,34 @@ ask_yn "Install Impression (USB ISO flasher)?" && IMPRESSION=1
 
 if [ "$DUALBOOT_CLOCK" = 1 ]; then
     sudo timedatectl set-local-rtc 1 --adjust-system-clock
+fi
+
+if [ "$GO_DEV" = 1 ]; then
+    if command -v go >/dev/null 2>&1; then
+        echo "Go is already installed: $(go version)"
+    elif command -v omarchy >/dev/null 2>&1; then
+        omarchy install dev-env go
+    else
+        pkg_add go
+    fi
+fi
+
+if [ "$RUST_DEV" = 1 ]; then
+    if command -v rustc >/dev/null 2>&1; then
+        echo "Rust is already installed: $(rustc --version)"
+    elif command -v omarchy >/dev/null 2>&1; then
+        omarchy install dev-env rust
+    else
+        pkg_add clang
+        bash -c "$(curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs)" -- -y
+    fi
+
+    # Install extra Rust components (matches scripts/installers/install_rust_tools.sh)
+    [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+    if command -v rustup >/dev/null 2>&1; then
+        rustup component add rust-docs
+        rustup component add rust-analyzer
+    fi
 fi
 
 if [ "$STEAM" = 1 ]; then
