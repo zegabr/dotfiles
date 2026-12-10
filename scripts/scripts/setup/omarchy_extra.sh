@@ -138,7 +138,7 @@ if [ "$QBITTORRENT" = 1 ]; then
 fi
 
 if [ "$PANDOC" = 1 ]; then
-    pkg_add pandoc
+    pkg_add pandoc-cli
 fi
 
 if [ "$IMPRESSION" = 1 ]; then

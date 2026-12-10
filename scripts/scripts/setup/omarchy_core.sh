@@ -39,7 +39,7 @@ CORE_PKGS=(
     tidy
     tmux
     tree
-    unar
+    unarchiver
 )
 
 # Install wl-clipboard / alacritty only if not already present
