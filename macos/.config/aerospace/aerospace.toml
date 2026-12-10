@@ -28,16 +28,16 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6"]
 # * Changed: Added 'layout accordion' to EVERY rule so that when a new window 
 #   is created (like pressing Cmd+N), it instantly forces the layout to stack.
 #
-# Workspaces: 1 Chrome | 2 Work web app | 3 iTerm2 | 4 Chat | 5 Duckie | 6 YouTube
+# Workspaces: 1 Chrome | 2 iTerm2 | 3 Work web app | 4 Chat | 5 Duckie | 6 YouTube
 
-# Workspace 2 -> Work web app (Chrome PWA, matched by bundle id only)
-[[on-window-detected]]
-if.app-id = 'com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda'
-run = ['move-node-to-workspace 2', 'layout accordion']
-
-# Workspace 3 -> iTerm2
+# Workspace 2 -> iTerm2
 [[on-window-detected]]
 if.app-id = 'com.googlecode.iterm2'
+run = ['move-node-to-workspace 2', 'layout accordion']
+
+# Workspace 3 -> Work web app (Chrome PWA, matched by bundle id only)
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda'
 run = ['move-node-to-workspace 3', 'layout accordion']
 
 # Workspace 4 -> Google Chat PWA

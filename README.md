@@ -32,9 +32,6 @@ Extra setup (Windows dual-boot clock fix, AMD gaming via Steam/Heroic, Google Ch
 ### 4- For macOS setup with core features:
 `bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/macos_core.sh)`
 
-## TODO:
-- should reassign 'print to flameshot' and 'diodon' to custom shortcut
-
 ### 4- For other rust cool tools:
 `sudo curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | bash`
 

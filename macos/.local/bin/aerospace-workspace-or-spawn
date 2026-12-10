@@ -23,10 +23,7 @@ if [ "$WINDOW_COUNT" = "0" ]; then
         1)  # Workspace 1 -> Google Chrome
             open -na "Google Chrome" --args --new-window
             ;;
-        2)  # Workspace 2 -> Work web app (Chrome PWA, by bundle id only)
-            open -b com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda 2>/dev/null || true
-            ;;
-        3)  # Workspace 3 -> iTerm2
+        2)  # Workspace 2 -> iTerm2
             # iTerm2 is single-instance; when it's already running, ask it for a
             # new window via AppleScript instead of just re-activating it.
             if pgrep -xq iTerm2; then
@@ -34,6 +31,9 @@ if [ "$WINDOW_COUNT" = "0" ]; then
             else
                 open -a "iTerm"
             fi
+            ;;
+        3)  # Workspace 3 -> Work web app (Chrome PWA, by bundle id only)
+            open -b com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda 2>/dev/null || true
             ;;
         4)  # Workspace 4 -> Google Chat PWA
             open -b com.google.Chrome.app.pommaclcbfghclhalboakcipcmmndhcj 2>/dev/null || open -a "Google Chat"
