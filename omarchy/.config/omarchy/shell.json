@@ -4,7 +4,12 @@
     "position": "top",
     "layout": {
       "left": ["omarchy.menu", "workspaces"],
-      "center": ["clock"],
+      "center": [
+        {
+          "id": "omarchy.clock",
+          "format": "dd/MMM/yy HH:mm"
+        }
+      ],
       "right": ["user.sysstats", "bluetooth", "network", "battery"]
     }
   },
