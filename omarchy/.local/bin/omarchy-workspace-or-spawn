@@ -30,6 +30,18 @@ if [ "$WINDOW_COUNT" = "0" ]; then
                 uwsm-app -- alacritty >/dev/null 2>&1 &
             fi
             ;;
+        3)  # Workspace 3 -> Discord (native if installed, else Omarchy web app)
+            if command -v discord >/dev/null 2>&1; then
+                uwsm-app -- discord >/dev/null 2>&1 &
+            else
+                omarchy-launch-webapp "https://discord.com/channels/@me" >/dev/null 2>&1 &
+            fi
+            ;;
+        4)  # Workspace 4 -> Steam
+            if command -v steam >/dev/null 2>&1; then
+                uwsm-app -- steam >/dev/null 2>&1 &
+            fi
+            ;;
         *)  # Other workspaces: unassigned
             ;;
     esac
