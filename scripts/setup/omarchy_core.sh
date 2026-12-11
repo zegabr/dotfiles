@@ -104,6 +104,7 @@ if command -v omarchy >/dev/null 2>&1; then
     omarchy theme bg set /usr/share/omarchy/themes/last-horizon/backgrounds/4-new-horizons.jpg >/dev/null 2>&1 || true
     omarchy hyprland window transparency opaque >/dev/null 2>&1 || true
     omarchy restart hyprsunset >/dev/null 2>&1 || true
+    omarchy webapp install "Nightride FM" "https://www.youtube.com/@NightrideFM" "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/youtube.png" >/dev/null 2>&1 || true
 fi
 
 # Disable Superwhisper dictation service and top-bar panel

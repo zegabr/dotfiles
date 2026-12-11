@@ -5,7 +5,8 @@
 --   - Super + 2: Workspace 2 (auto-spawns Alacritty if empty)
 --   - Super + 3: Workspace 3 (auto-spawns Discord if empty)
 --   - Super + 4: Workspace 4 (auto-spawns Steam if empty)
---   - Super + 5..9: Omarchy defaults (switch to workspace 5..9)
+--   - Super + 5: Workspace 5 (auto-spawns Nightride FM if empty)
+--   - Super + 6..9: Omarchy defaults (switch to workspace 6..9)
 --   - Super + Shift + 1..9: Omarchy defaults (move window to workspace 1..9)
 --   - Super + Left / Right: Cycle full-screen stacked windows in workspace
 --   - Super + N: Open a new stacked full-screen window of the current app
@@ -15,6 +16,7 @@ local discord_cmd = o.cmd_present("discord")
   and o.launch("discord")
   or o.launch_webapp("https://discord.com/channels/@me")
 local steam_cmd = o.launch("steam")
+local nightride_cmd = o.launch_webapp("https://www.youtube.com/@NightrideFM")
 
 local function workspace_or_spawn(slot, cmd)
   local focus_ws = o.workspaces.focus(slot)
@@ -37,6 +39,8 @@ local function spawn_new_current_app()
     hl.exec_cmd(o.launch("alacritty"))
   elseif class:match("^chrome%-discord%.com__") or class:match("^[dD]iscord$") then
     hl.exec_cmd(discord_cmd)
+  elseif class:match("^chrome%-www%.youtube%.com__@NightrideFM") then
+    hl.exec_cmd(nightride_cmd)
   elseif class ~= "" and o.cmd_present(class:lower()) then
     hl.exec_cmd(o.launch(class:lower()))
   else
@@ -50,16 +54,19 @@ local function spawn_new_current_app()
       hl.exec_cmd(discord_cmd)
     elseif ws and ws.id == 4 then
       hl.exec_cmd(steam_cmd)
+    elseif ws and ws.id == 5 then
+      hl.exec_cmd(nightride_cmd)
     end
   end
 end
 
--- Override Super + 1..4 (bound by keycode in Omarchy's tiling.lua)
+-- Override Super + 1..5 (bound by keycode in Omarchy's tiling.lua)
 -- to switch workspace & spawn designated app if empty
 o.rebind("SUPER + code:10", "Workspace 1 (Chrome)", workspace_or_spawn(1, o.launch("google-chrome-stable --new-window")))
 o.rebind("SUPER + code:11", "Workspace 2 (Alacritty)", workspace_or_spawn(2, o.launch("alacritty")))
 o.rebind("SUPER + code:12", "Workspace 3 (Discord)", workspace_or_spawn(3, discord_cmd))
 o.rebind("SUPER + code:13", "Workspace 4 (Steam)", workspace_or_spawn(4, steam_cmd))
+o.rebind("SUPER + code:14", "Workspace 5 (Nightride FM)", workspace_or_spawn(5, nightride_cmd))
 
 -- Swap between full-screen stacked windows inside the current workspace
 o.rebind("SUPER + LEFT", "Previous window in workspace", hl.dsp.group.prev())
