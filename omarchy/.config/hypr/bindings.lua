@@ -70,3 +70,7 @@ o.bind("SUPER + N", "New window of current app", spawn_new_current_app)
 
 -- Copy selected region screenshot straight to clipboard (matches macOS Ctrl+Opt+Cmd+P)
 o.bind("CTRL + ALT + SUPER + P", "Screenshot region to clipboard", "omarchy capture screenshot region copy")
+
+-- Disable Omarchy dictation shortcuts so they don't wake Superwhisper
+hl.unbind("ALT + SPACE")
+hl.unbind("ALT + Alt_R")

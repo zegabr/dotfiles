@@ -106,6 +106,15 @@ if command -v omarchy >/dev/null 2>&1; then
     omarchy restart hyprsunset >/dev/null 2>&1 || true
 fi
 
+# Disable Superwhisper dictation service and top-bar panel
+if command -v superwhisper >/dev/null 2>&1; then
+    superwhisper general set launchAtLogin false >/dev/null 2>&1 || true
+    superwhisper shortcuts set toggle none >/dev/null 2>&1 || true
+    superwhisper shortcuts set hold none >/dev/null 2>&1 || true
+fi
+systemctl --user disable --now superwhisper.service >/dev/null 2>&1 || true
+rm -f "$HOME/.config/omarchy/plugins/superwhisper-panel" 2>/dev/null || true
+
 # --- 5. Shell & personal notes setup ---
 if [ -f "$HOME/.ssh/config" ] && grep -q zegabr "$HOME/.ssh/config"; then
     cd "$HOME"

@@ -9,16 +9,13 @@ Item {
     property int intervalMs: 2000
     property int diskIntervalMs: 60000
 
-    property string cpuRamNetText: "CPU --% | RAM --/--G | ↓-- ↑--"
+    property string cpuRamText: "CPU --% | RAM --/--G"
     property string diskText: "SSD --/--G"
-    property string statsText: cpuRamNetText.replace(" | ↓", " | " + diskText + " | ↓")
+    property string statsText: cpuRamText + " | " + diskText
 
-    // Previous samples for delta calculations (CPU and network speed)
+    // Previous samples for delta calculations (CPU)
     property double prevCpuTotal: 0
     property double prevCpuIdle: 0
-    property double prevRxBytes: 0
-    property double prevTxBytes: 0
-    property double prevNetTime: 0
 
     implicitWidth: label.implicitWidth + 12
     implicitHeight: label.implicitHeight
@@ -32,13 +29,6 @@ Item {
         font.family: "monospace"
     }
 
-    function formatSpeed(bytesPerSec) {
-        if (bytesPerSec >= 1048576) {
-            return (bytesPerSec / 1048576).toFixed(1) + "M";
-        }
-        return Math.round(bytesPerSec / 1024) + "K";
-    }
-
     // Single awk invocation (1 fork per tick, zero disk I/O) reading /proc/*
     Process {
         id: fastStatsProc
@@ -47,16 +37,14 @@ Item {
             "FILENAME==\"/proc/stat\" && /^cpu /{c=$2\" \"$3\" \"$4\" \"$5\" \"$6\" \"$7\" \"$8} " +
             "FILENAME==\"/proc/meminfo\" && /^MemTotal:/{mt=$2} " +
             "FILENAME==\"/proc/meminfo\" && /^MemAvailable:/{ma=$2} " +
-            "FILENAME==\"/proc/net/dev\" && /wl[a-z0-9]+:/{sub(/^[^:]+:/,\"\"); split($0,a); rx+=a[1]; tx+=a[9]} " +
-            "END{print c; print mt+0, (mt-ma)+0; print rx+0, tx+0}",
+            "END{print c; print mt+0, (mt-ma)+0}",
             "/proc/stat",
-            "/proc/meminfo",
-            "/proc/net/dev"
+            "/proc/meminfo"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = this.text.trim().split("\n");
-                if (lines.length < 3) return;
+                if (lines.length < 2) return;
 
                 // 1. CPU %
                 const cpuParts = lines[0].trim().split(/\s+/).map(Number);
@@ -76,26 +64,9 @@ Item {
                 const memTotalG = ((memParts[0] || 0) / 1048576).toFixed(0);
                 const memUsedG = ((memParts[1] || 0) / 1048576).toFixed(1);
 
-                // 3. Wi-Fi download / upload speed
-                const netParts = lines[2].trim().split(/\s+/).map(Number);
-                const rxBytes = netParts[0] || 0;
-                const txBytes = netParts[1] || 0;
-                const now = Date.now();
-                let rxSpeed = "0K";
-                let txSpeed = "0K";
-                if (root.prevNetTime > 0 && now > root.prevNetTime) {
-                    const dt = (now - root.prevNetTime) / 1000.0;
-                    rxSpeed = root.formatSpeed(Math.max(0, (rxBytes - root.prevRxBytes) / dt));
-                    txSpeed = root.formatSpeed(Math.max(0, (txBytes - root.prevTxBytes) / dt));
-                }
-                root.prevRxBytes = rxBytes;
-                root.prevTxBytes = txBytes;
-                root.prevNetTime = now;
-
-                root.cpuRamNetText =
+                root.cpuRamText =
                     "CPU " + cpuPct + "% | " +
-                    "RAM " + memUsedG + "/" + memTotalG + "G | " +
-                    "↓" + rxSpeed + " ↑" + txSpeed;
+                    "RAM " + memUsedG + "/" + memTotalG + "G";
             }
         }
     }
