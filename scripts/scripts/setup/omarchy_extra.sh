@@ -97,6 +97,11 @@ echo ""
 echo "[Impression] Simple GTK GUI USB ISO flasher (pick ISO -> pick USB -> Flash; Arch equivalent of mintstick)."
 ask_yn "Install Impression (USB ISO flasher)?" && IMPRESSION=1
 
+PIPER=0
+echo ""
+echo "[Piper + libratbag] Open-source GUI for Logitech G mice (G203 DPI, buttons, polling rate, onboard memory)."
+ask_yn "Install Piper + libratbag (Logitech mouse config)?" && PIPER=1
+
 # --- Execute selected steps ---
 
 if [ "$DUALBOOT_CLOCK" = 1 ]; then
@@ -176,6 +181,11 @@ fi
 
 if [ "$IMPRESSION" = 1 ]; then
     pkg_add impression || aur_add impression
+fi
+
+if [ "$PIPER" = 1 ]; then
+    pkg_add piper libratbag
+    sudo systemctl enable --now ratbagd
 fi
 
 echo ""
