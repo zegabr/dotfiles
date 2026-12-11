@@ -37,9 +37,10 @@ ask_yn() {
 
 DUALBOOT_CLOCK=0
 echo ""
-echo "[Dual-Boot Clock Fix] Windows stores hardware clock (RTC) in local time while Linux uses UTC."
-echo "  Needed if dual-booting Windows + Omarchy to prevent clock jumps and Limine snapshot timestamp issues."
-ask_yn "Apply Windows dual-boot RTC local-time fix?" && DUALBOOT_CLOCK=1
+echo "[Windows Dual-Boot Setup]"
+echo "  1) Sets hardware clock (RTC) to local time so Windows + Linux clocks don't jump."
+echo "  2) Configures systemd-boot to remember the last booted OS (bootctl set-default @saved)."
+ask_yn "Apply Windows dual-boot fixes (RTC clock + remember last OS)?" && DUALBOOT_CLOCK=1
 
 GO_DEV=0
 echo ""
@@ -106,6 +107,9 @@ ask_yn "Install Piper + libratbag (Logitech mouse config)?" && PIPER=1
 
 if [ "$DUALBOOT_CLOCK" = 1 ]; then
     sudo timedatectl set-local-rtc 1 --adjust-system-clock
+    if command -v bootctl >/dev/null 2>&1 && bootctl is-installed >/dev/null 2>&1; then
+        sudo bootctl set-default @saved
+    fi
 fi
 
 if [ "$GO_DEV" = 1 ]; then
