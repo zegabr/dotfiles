@@ -4,21 +4,31 @@
     "layout": {
       "center": [
         {
-          "format": "ddd dd/MMM/yy HH:mm",
+          "format": "ddd HH:mm",
           "id": "omarchy.clock"
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
+      "centerBegin": [
+        "omarchy.indicators"
+      ],
+      "centerEnd": [
+        "omarchy.system-update"
+      ],
       "left": [
         "omarchy.menu",
-        "workspaces"
+        "omarchy.workspaces"
       ],
       "right": [
         "user.sysstats",
-        "bluetooth",
-        "network",
-        "battery"
+        "omarchy.tray",
+        "omarchy.camera",
+        "omarchy.keyboard-layout",
+        "omarchy.agents",
+        "omarchy.bluetooth",
+        "omarchy.audio",
+        "omarchy.network",
+        "omarchy.monitor",
+        "omarchy.power"
       ]
     },
     "position": "top"
