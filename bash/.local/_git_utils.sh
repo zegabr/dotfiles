@@ -10,8 +10,9 @@ function _ga_completion() {
 complete -F _ga_completion ga
 complete -F _ga_completion gd
 complete -F _ga_completion gunstage
-alias ga='git add'
-alias gd='git diff'
+unalias ga gd 2>/dev/null || true
+ga() { git add "$@"; }
+gd() { git diff "$@"; }
 alias gaa='git add --all'
 alias gunstage='git restore --staged'
 alias gb='git branch'
