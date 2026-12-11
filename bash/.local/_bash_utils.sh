@@ -57,8 +57,6 @@ function vs(){
 # alias via-ui='~/Downloads/via*.AppImage'
 # alias vial-ui='~/Downloads/Vial*.AppImage'
 # alias qmk='$HOME/.local/bin/qmk'
-alias update-rust-tools='source ~/dotfiles/scripts/scripts/installers/install_rust_tools.sh'
-alias update-golang='source ~/dotfiles/scripts/scripts/installers/install_go.sh'
 
 alias mkdir='mkdir -p'
 alias ..='cd ..'

@@ -91,11 +91,11 @@ done
 if [ -d "$HOME/dotfiles" ]; then
     (cd "$HOME/dotfiles" && source install.sh)
 else
-    bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/installers/install_dotfiles.sh)
+    bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/installers/install_dotfiles.sh)
 fi
 
 # Ensure ~/.local/bin scripts are executable
-chmod +x "$HOME/.local/bin/omarchy-workspace-or-spawn" "$HOME/.local/bin/xclip" 2>/dev/null || true
+chmod +x "$HOME/.local/bin/xclip" 2>/dev/null || true
 
 # Enable custom Quickshell top-bar sysstats plugin, opaque windows, nightlight, and theme
 if command -v omarchy >/dev/null 2>&1; then
@@ -140,5 +140,5 @@ echo "==========================================================================
 echo "Omarchy core setup complete!"
 echo "Neovim version: $(nvim --version | head -n 1)"
 echo "Next step: run omarchy_extra.sh for Gaming (Steam/Heroic), Chrome, and apps:"
-echo "  bash ~/dotfiles/scripts/scripts/setup/omarchy_extra.sh"
+echo "  bash ~/dotfiles/scripts/setup/omarchy_extra.sh"
 echo "=========================================================================="

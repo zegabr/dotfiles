@@ -21,8 +21,7 @@ _tmux_open_scrollback_on_nvim() {
 bind '"\C-n":"_tmux_open_scrollback_on_nvim\n"'
 
 
-mkdir ~/work/test > /dev/null
-mkdir ~/personal/test > /dev/null
+mkdir -p ~/work/test ~/personal/test
 _tmux_sessionizer() {
     CURR_DIR=$(pwd)
 

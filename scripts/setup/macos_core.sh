@@ -27,7 +27,7 @@ if [ "$SHELL" != "/opt/homebrew/bin/bash" ] && [ -f /opt/homebrew/bin/bash ]; th
 fi
 
 # symlinks dotfiles
-/bin/bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/installers/install_dotfiles.sh)
+/bin/bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/installers/install_dotfiles.sh)
 
 if [ -f ~/.ssh/config ] && grep -q zegabr ~/.ssh/config; then
     cd ~/
@@ -54,5 +54,5 @@ echo "macOS core setup complete!"
 echo "git was already installed. Install tmux, iterm2 and aerospace via internal link"
 echo "To configure macOS system defaults (show hidden files in Finder, etc.),"
 echo "run the one-time setup script later when ready:"
-echo "bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/scripts/setup/macos_defaults.sh)"
+echo "bash <(curl -sSL https://raw.githubusercontent.com/zegabr/dotfiles/main/scripts/setup/macos_defaults.sh)"
 echo "=========================================================================="

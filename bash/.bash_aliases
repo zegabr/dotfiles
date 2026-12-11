@@ -3,11 +3,14 @@
 # source ~/.local/_competitive.sh
 source ~/.local/_bash_utils.sh
 source ~/.local/_git_utils.sh
-source ~/.local/_java_utils.sh
-source ~/.local/_fzf_utils.sh
 source ~/.local/_tmux_utils.sh
 source ~/.local/_python_utils.sh
 source ~/.local/_note_system.sh
+
+# On macOS, load modern fzf keybindings (Omarchy loads them in /usr/share/omarchy/default/bash/init)
+if [[ "$OSTYPE" == "darwin"* ]] && command -v fzf >/dev/null 2>&1; then
+    eval "$(fzf --bash)"
+fi
 
 #-----------------------config files shortcuts
 alias dot='cd ~/dotfiles'

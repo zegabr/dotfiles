@@ -132,7 +132,7 @@ if [ "$RUST_DEV" = 1 ]; then
         bash -c "$(curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs)" -- -y
     fi
 
-    # Install extra Rust components (matches scripts/installers/install_rust_tools.sh)
+    # Install extra Rust components
     [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
     if command -v rustup >/dev/null 2>&1; then
         rustup component add rust-docs

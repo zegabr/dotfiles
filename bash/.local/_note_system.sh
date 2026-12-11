@@ -1,7 +1,6 @@
 #!/bin/sh
 
-mkdir ~/thoughts > /dev/null
-mkdir ~/notes > /dev/null
+mkdir -p ~/thoughts ~/notes
 
 #Open instant note
 function think(){
