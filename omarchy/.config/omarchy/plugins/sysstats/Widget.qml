@@ -24,7 +24,7 @@ Item {
         id: label
         anchors.centerIn: parent
         text: root.statsText
-        color: palette.windowText
+        color: "#ffffff"
         font.pixelSize: 12
         font.family: "monospace"
     }
