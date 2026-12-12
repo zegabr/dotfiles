@@ -1,0 +1,11 @@
+{
+  // Custom Omarchy root menu entries (Super + Space).
+  // Hot-reloads on save.
+  "task": {
+    "icon": "󰄲",
+    "label": "Task",
+    "description": "Create a Google Calendar task in Neovim",
+    "aliases": ["task", "google-task", "todo"],
+    "action": "omarchy-launch-tui --app-id=TUI.float --title='New Google Task' omarchy-google-task"
+  }
+}

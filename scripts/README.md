@@ -7,3 +7,25 @@
 - Run `bash scripts/installers/setup_cp.sh` for competitive programming setup.
 
 See `setup/` and `installers/` for individual module scripts.
+
+## Google Tasks Quick Capture (`Super + Space` → `task`)
+
+Opens a floating Neovim popup (`omarchy-google-task`) where the first line becomes the task title, the remaining lines become the description (with the current timestamp appended), and the task is created for today in Google Tasks / Google Calendar.
+
+Credentials are **never** stored in git. On a fresh machine (or anytime you run `omarchy-google-task --setup`):
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create (or select) a project.
+2. Go to **APIs & Services → Library**, search for **Google Tasks API**, and click **Enable**.
+3. Go to **Google Auth platform → Audience** (or **OAuth consent screen**) → Audience: **External** → click **Publish app** (no Google verification needed for personal use; publishing avoids the 7-day token expiry of Testing mode).
+4. Go to **Clients** (or **Credentials → Create Credentials → OAuth client ID**) → Application type: **Desktop app** → **Download JSON**.
+5. Save it outside git:
+   ```bash
+   mkdir -p ~/.config/google-task
+   mv ~/Downloads/client_secret_*.json ~/.config/google-task/client_secret.json
+   chmod 600 ~/.config/google-task/client_secret.json
+   ```
+6. Authorize once in your browser:
+   ```bash
+   omarchy-google-task --auth
+   ```
+   On the *"Google hasn't verified this app"* warning, click **Advanced → Go to `<app name>` → Continue**. This saves an auto-refreshing `~/.config/google-task/token.json` (`chmod 600`) that stays logged in permanently.

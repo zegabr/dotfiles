@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Create a Google Calendar / Google Tasks item from a floating Neovim prompt.
+
+Triggered via Omarchy's Super+Space menu ("Task") or directly from the shell.
+Credentials live outside git in ~/.config/google-task/:
+  - client_secret.json  (OAuth 2.0 Desktop App JSON from Google Cloud Console)
+  - token.json          (auto-generated and refreshed on first sign-in)
+"""
+
+import argparse
+import http.server
+import json
+import os
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from datetime import datetime
+from pathlib import Path
+
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "google-task"
+CLIENT_SECRET_FILE = CONFIG_DIR / "client_secret.json"
+TOKEN_FILE = CONFIG_DIR / "token.json"
+
+SCOPE = "https://www.googleapis.com/auth/tasks"
+AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+TASKS_API_URL = "https://tasks.googleapis.com/tasks/v1/lists/@default/tasks"
+
+SCISSOR = "# ------------------------ >8 ------------------------"
+TEMPLATE = (
+    "\n"
+    f"{SCISSOR}\n"
+    "# First line = Task title. Remaining lines = Description.\n"
+    "# Save & quit (:wq) to create a Google Task for today.\n"
+    "# Quit without saving (:q!) or leave empty to cancel.\n"
+)
+
+SETUP_INSTRUCTIONS = f"""
+Google Tasks API credentials not found!
+Expected file: {CLIENT_SECRET_FILE}
+
+One-time setup (~2 minutes):
+  1. Open https://console.cloud.google.com/ and create (or select) a project.
+  2. Go to "APIs & Services" -> "Library", search for "Google Tasks API", and click Enable.
+  3. Go to "Google Auth platform" -> "Audience" (or "OAuth consent screen"):
+     - Audience: External -> click "Publish app" (no Google verification needed
+       for personal use; publishing prevents the 7-day token expiry of Testing mode).
+  4. Go to "Clients" (or "Credentials" -> "Create Credentials" -> "OAuth client ID"):
+     - Application type: Desktop app
+     - Click Create, then Download JSON.
+  5. Save the downloaded file as:
+     mkdir -p "{CONFIG_DIR}"
+     mv ~/Downloads/client_secret_*.json "{CLIENT_SECRET_FILE}"
+     chmod 600 "{CLIENT_SECRET_FILE}"
+  6. Run: omarchy-google-task --auth
+     (On the "Google hasn't verified this app" warning, click
+      Advanced -> Go to <app name> -> Continue. Token stays logged in permanently.)
+""".strip()
+
+
+def notify(title: str, body: str, urgency: str = "normal") -> None:
+    """Send a desktop notification without failing if no daemon is available."""
+    if shutil.which("omarchy-notification-send"):
+        cmd = ["omarchy-notification-send", "-u", urgency, title, body]
+    elif shutil.which("notify-send"):
+        cmd = ["notify-send", "-u", urgency, title, body]
+    else:
+        return
+    try:
+        subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+def pause_if_tty() -> None:
+    if sys.stdin.isatty():
+        try:
+            input("\nPress Enter to close...")
+        except (EOFError, KeyboardInterrupt):
+            pass
+
+
+def load_client_config() -> dict:
+    if not CLIENT_SECRET_FILE.exists():
+        print(SETUP_INSTRUCTIONS, file=sys.stderr)
+        sys.exit(1)
+
+    data = json.loads(CLIENT_SECRET_FILE.read_text(encoding="utf-8"))
+    cfg = data.get("installed") or data.get("web")
+    if not cfg or "client_id" not in cfg or "client_secret" not in cfg:
+        raise ValueError(
+            f"Invalid OAuth client file at {CLIENT_SECRET_FILE}. "
+            "Download a 'Desktop app' OAuth 2.0 Client JSON from Google Cloud Console."
+        )
+    return cfg
+
+
+def save_token(token: dict) -> None:
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    os.chmod(CONFIG_DIR, 0o700)
+    TOKEN_FILE.write_text(json.dumps(token, indent=2) + "\n", encoding="utf-8")
+    os.chmod(TOKEN_FILE, 0o600)
+
+
+def post_form(url: str, payload: dict) -> dict:
+    body = urllib.parse.urlencode(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code} from {url}: {detail}") from exc
+
+
+def run_oauth_flow(client: dict) -> dict:
+    state = secrets.token_urlsafe(24)
+    auth_result: dict = {}
+
+    class CallbackHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            parsed = urllib.parse.urlparse(self.path)
+            params = urllib.parse.parse_qs(parsed.query)
+            if params.get("state", [None])[0] != state:
+                auth_result["error"] = "OAuth state mismatch"
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"OAuth state mismatch. You may close this tab.")
+                return
+            if "error" in params:
+                auth_result["error"] = params["error"][0]
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Authorization denied. You may close this tab.")
+                return
+            code = params.get("code", [None])[0]
+            if not code:
+                auth_result["error"] = "Missing authorization code"
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Missing code. You may close this tab.")
+                return
+
+            auth_result["code"] = code
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(
+                b"<html><body style='font-family:sans-serif;padding:2rem'>"
+                b"<h2>Google Tasks authorized!</h2>"
+                b"<p>You can close this tab and return to your terminal.</p>"
+                b"</body></html>"
+            )
+
+        def log_message(self, format, *args):  # noqa: A002
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), CallbackHandler)
+    port = server.server_address[1]
+    redirect_uri = f"http://127.0.0.1:{port}"
+
+    params = {
+        "client_id": client["client_id"],
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": SCOPE,
+        "access_type": "offline",
+        "prompt": "consent",
+        "state": state,
+    }
+    url = f"{AUTH_URL}?{urllib.parse.urlencode(params)}"
+
+    print("Opening browser for Google Tasks authorization...")
+    print(f"If it does not open automatically, visit:\n  {url}\n")
+    if shutil.which("xdg-open"):
+        subprocess.Popen(
+            ["xdg-open", url],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    else:
+        webbrowser.open(url)
+
+    server.timeout = 180
+    server.handle_request()
+    server.server_close()
+
+    if "error" in auth_result:
+        raise RuntimeError(f"OAuth failed: {auth_result['error']}")
+    if "code" not in auth_result:
+        raise RuntimeError("OAuth timed out waiting for browser callback.")
+
+    token = post_form(
+        TOKEN_URL,
+        {
+            "code": auth_result["code"],
+            "client_id": client["client_id"],
+            "client_secret": client["client_secret"],
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        },
+    )
+    token["expires_at"] = time.time() + int(token.get("expires_in", 3600))
+    save_token(token)
+    return token
+
+
+def get_access_token(force_auth: bool = False) -> str:
+    client = load_client_config()
+
+    if not force_auth and TOKEN_FILE.exists():
+        token = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+        if token.get("access_token") and time.time() < float(token.get("expires_at", 0)) - 60:
+            return token["access_token"]
+
+        if token.get("refresh_token"):
+            try:
+                refreshed = post_form(
+                    TOKEN_URL,
+                    {
+                        "client_id": client["client_id"],
+                        "client_secret": client["client_secret"],
+                        "refresh_token": token["refresh_token"],
+                        "grant_type": "refresh_token",
+                    },
+                )
+                token["access_token"] = refreshed["access_token"]
+                token["expires_at"] = time.time() + int(refreshed.get("expires_in", 3600))
+                if "refresh_token" in refreshed:
+                    token["refresh_token"] = refreshed["refresh_token"]
+                save_token(token)
+                return token["access_token"]
+            except RuntimeError:
+                print("Saved token expired or was revoked; re-authenticating...", file=sys.stderr)
+
+    token = run_oauth_flow(client)
+    return token["access_token"]
+
+
+def parse_task_text(raw: str) -> tuple[str, str] | None:
+    """Split user input into (title, notes). Returns None if empty/cancelled."""
+    if SCISSOR in raw:
+        raw = raw.split(SCISSOR, 1)[0]
+
+    lines = [line.rstrip() for line in raw.splitlines()]
+    # Drop leading and trailing blank lines
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+
+    if not lines:
+        return None
+
+    title = lines[0].strip()
+    rest_lines = lines[1:]
+    while rest_lines and not rest_lines[0].strip():
+        rest_lines.pop(0)
+    rest = "\n".join(rest_lines).strip()
+
+    now = datetime.now().astimezone()
+    timestamp = now.strftime("%Y-%m-%d %H:%M %Z")
+    notes = f"{rest}\n\nCreated: {timestamp}" if rest else f"Created: {timestamp}"
+    return title, notes
+
+
+def prompt_in_neovim() -> tuple[str, str] | None:
+    editor = shutil.which("nvim") or os.environ.get("EDITOR") or "vi"
+    fd, tmp_path_str = tempfile.mkstemp(prefix="google-task-", suffix=".md")
+    tmp_path = Path(tmp_path_str)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(TEMPLATE)
+
+        cmd = [editor, "+startinsert", str(tmp_path)] if Path(editor).name == "nvim" else [editor, str(tmp_path)]
+        result = subprocess.run(cmd, check=False)
+        if result.returncode != 0:
+            return None
+
+        content = tmp_path.read_text(encoding="utf-8")
+        return parse_task_text(content)
+    finally:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def create_google_task(access_token: str, title: str, notes: str) -> dict:
+    now = datetime.now().astimezone()
+    payload = {
+        "title": title,
+        "notes": notes,
+        "due": now.strftime("%Y-%m-%dT00:00:00.000Z"),
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        TASKS_API_URL,
+        data=data,
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Google Tasks API error (HTTP {exc.code}): {detail}") from exc
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Compose a Google Calendar task in Neovim and send it to Google Tasks."
+    )
+    parser.add_argument("--auth", action="store_true", help="Run Google OAuth sign-in flow and exit")
+    parser.add_argument("--setup", action="store_true", help="Print credential setup instructions and exit")
+    parser.add_argument("--dry-run", action="store_true", help="Open Neovim and print parsed task without calling API")
+    args = parser.parse_args()
+
+    if args.setup:
+        print(SETUP_INSTRUCTIONS)
+        return 0
+
+    try:
+        if args.auth:
+            get_access_token(force_auth=True)
+            print(f"Success! Token saved to {TOKEN_FILE}")
+            notify("Google Tasks", "Authorization complete.")
+            return 0
+
+        if not args.dry_run:
+            # Verify credentials exist before opening Neovim so the user gets
+            # immediate feedback instead of losing typed text on first run.
+            load_client_config()
+
+        parsed = prompt_in_neovim()
+        if parsed is None:
+            print("Task cancelled.")
+            return 0
+
+        title, notes = parsed
+
+        if args.dry_run:
+            now = datetime.now().astimezone()
+            print(json.dumps({"title": title, "notes": notes, "due": now.strftime("%Y-%m-%dT00:00:00.000Z")}, indent=2))
+            return 0
+
+        access_token = get_access_token()
+        created = create_google_task(access_token, title, notes)
+        created_title = created.get("title", title)
+        print(f"Created Google Task: {created_title}")
+        notify("Google Task Created", created_title)
+        return 0
+
+    except SystemExit as exc:
+        if exc.code not in (0, None):
+            pause_if_tty()
+        raise
+    except Exception as exc:  # noqa: BLE001
+        print(f"Error: {exc}", file=sys.stderr)
+        notify("Google Task Failed", str(exc), urgency="critical")
+        pause_if_tty()
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

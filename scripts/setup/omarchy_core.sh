@@ -82,6 +82,7 @@ CONFLICT_FILES=(
     "$HOME/.config/hypr/input.lua"
     "$HOME/.config/hypr/looknfeel.lua"
     "$HOME/.config/omarchy/shell.json"
+    "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
     "$HOME/.config/tmux/tmux.conf"
 )
 for f in "${CONFLICT_FILES[@]}"; do
@@ -98,7 +99,7 @@ else
 fi
 
 # Ensure ~/.local/bin scripts are executable
-chmod +x "$HOME/.local/bin/xclip" 2>/dev/null || true
+chmod +x "$HOME/.local/bin/xclip" "$HOME/.local/bin/omarchy-google-task" 2>/dev/null || true
 
 # Enable custom Quickshell top-bar sysstats plugin, opaque windows, nightlight, and theme
 if command -v omarchy >/dev/null 2>&1; then
