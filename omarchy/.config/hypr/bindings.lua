@@ -84,6 +84,9 @@ o.rebind("SUPER + T", "New Google Task", "omarchy-launch-tui --app-id=TUI.float 
 -- Open file manager (Folio) with Super + E
 o.bind("SUPER + E", "File manager", { omarchy = "files" })
 
+-- Open Omarchy calendar popup panel with Super + D
+o.bind("SUPER + D", "Calendar", { panel = "omarchy.clock" })
+
 -- Disable Omarchy dictation shortcuts so they don't wake Superwhisper
 hl.unbind("ALT + SPACE")
 hl.unbind("ALT + Alt_R")

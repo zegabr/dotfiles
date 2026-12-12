@@ -75,6 +75,7 @@ fi
 
 # --- 3. Back up conflicting stock Omarchy dotfiles before stowing ---
 CONFLICT_FILES=(
+    "$HOME/.config/alacritty/alacritty.toml"
     "$HOME/.config/starship.toml"
     "$HOME/.config/hypr/autostart.lua"
     "$HOME/.config/hypr/bindings.lua"
