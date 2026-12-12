@@ -49,17 +49,21 @@ Expected file: {CLIENT_SECRET_FILE}
 One-time setup (~2 minutes):
   1. Open https://console.cloud.google.com/ and create (or select) a project.
   2. Go to "APIs & Services" -> "Library", search for "Google Tasks API", and click Enable.
-  3. Go to "Google Auth platform" -> "Audience" (or "OAuth consent screen"):
+  3. Go to "Google Auth platform" -> "Branding" (fill required fields so you can publish):
+     - App name, User support email, Developer contact email
+     - Application home page & Privacy policy link (e.g. https://github.com/zegabr/dotfiles)
+     - Authorized domains -> + Add domain: github.com -> Save.
+  4. Go to "Google Auth platform" -> "Audience":
      - Audience: External -> click "Publish app" (no Google verification needed
        for personal use; publishing prevents the 7-day token expiry of Testing mode).
-  4. Go to "Clients" (or "Credentials" -> "Create Credentials" -> "OAuth client ID"):
+  5. Go to "Clients" (or "Credentials" -> "Create Credentials" -> "OAuth client ID"):
      - Application type: Desktop app
      - Click Create, then Download JSON.
-  5. Save the downloaded file as:
+  6. Save the downloaded file as:
      mkdir -p "{CONFIG_DIR}"
      mv ~/Downloads/client_secret_*.json "{CLIENT_SECRET_FILE}"
      chmod 600 "{CLIENT_SECRET_FILE}"
-  6. Run: omarchy-google-task --auth
+  7. Run: omarchy-google-task --auth
      (On the "Google hasn't verified this app" warning, click
       Advanced -> Go to <app name> -> Continue. Token stays logged in permanently.)
 """.strip()

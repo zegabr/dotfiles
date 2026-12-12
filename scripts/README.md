@@ -16,15 +16,19 @@ Credentials are **never** stored in git. On a fresh machine (or anytime you run 
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and create (or select) a project.
 2. Go to **APIs & Services → Library**, search for **Google Tasks API**, and click **Enable**.
-3. Go to **Google Auth platform → Audience** (or **OAuth consent screen**) → Audience: **External** → click **Publish app** (no Google verification needed for personal use; publishing avoids the 7-day token expiry of Testing mode).
-4. Go to **Clients** (or **Credentials → Create Credentials → OAuth client ID**) → Application type: **Desktop app** → **Download JSON**.
-5. Save it outside git:
+3. Go to **Google Auth platform → Branding** and fill the required fields so you can publish:
+   - App name, User support email, Developer contact email
+   - Application home page & Privacy policy link (e.g. `https://github.com/zegabr/dotfiles`)
+   - **Authorized domains** → **+ Add domain**: `github.com` → **Save**.
+4. Go to **Google Auth platform → Audience** → Audience: **External** → click **Publish app** (no Google verification needed for personal use; publishing avoids the 7-day token expiry of Testing mode).
+5. Go to **Clients** (or **Credentials → Create Credentials → OAuth client ID**) → Application type: **Desktop app** → **Download JSON**.
+6. Save it outside git:
    ```bash
    mkdir -p ~/.config/google-task
    mv ~/Downloads/client_secret_*.json ~/.config/google-task/client_secret.json
    chmod 600 ~/.config/google-task/client_secret.json
    ```
-6. Authorize once in your browser:
+7. Authorize once in your browser:
    ```bash
    omarchy-google-task --auth
    ```
