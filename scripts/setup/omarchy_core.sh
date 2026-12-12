@@ -52,6 +52,9 @@ fi
 
 pkg_add "${CORE_PKGS[@]}"
 
+# Drop unused preinstalled Omarchy apps
+pkg_drop herdr obsidian
+
 # --- 2. Upgrade-proof Neovim override (drop LazyVim, keep standalone Neovim) ---
 # Omarchy bundles LazyVim via the `omarchy-nvim` package. Dropping `omarchy-nvim`
 # and installing standalone `neovim` (Arch extra ships 0.12+, meeting your vim.pack
