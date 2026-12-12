@@ -81,6 +81,9 @@ o.bind("CTRL + ALT + SUPER + P", "Screenshot region to clipboard", "omarchy capt
 -- Quick Google Task capture in a floating Neovim popup
 o.rebind("SUPER + T", "New Google Task", "omarchy-launch-tui --app-id=TUI.float --title='New Google Task' omarchy-google-task")
 
+-- Open file manager (Folio) with Super + E
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
+
 -- Disable Omarchy dictation shortcuts so they don't wake Superwhisper
 hl.unbind("ALT + SPACE")
 hl.unbind("ALT + Alt_R")
