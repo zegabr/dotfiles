@@ -78,6 +78,9 @@ o.bind("SUPER + N", "New window of current app", spawn_new_current_app)
 -- Copy selected region screenshot straight to clipboard (matches macOS Ctrl+Opt+Cmd+P)
 o.bind("CTRL + ALT + SUPER + P", "Screenshot region to clipboard", "omarchy capture screenshot region copy")
 
+-- Quick Google Task capture in a floating Neovim popup
+o.rebind("SUPER + T", "New Google Task", "omarchy-launch-tui --app-id=TUI.float --title='New Google Task' omarchy-google-task")
+
 -- Disable Omarchy dictation shortcuts so they don't wake Superwhisper
 hl.unbind("ALT + SPACE")
 hl.unbind("ALT + Alt_R")
