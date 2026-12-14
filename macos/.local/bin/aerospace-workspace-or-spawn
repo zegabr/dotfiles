@@ -32,16 +32,13 @@ if [ "$WINDOW_COUNT" = "0" ]; then
                 open -a "iTerm"
             fi
             ;;
-        3)  # Workspace 3 -> Work web app (Chrome PWA, by bundle id only)
-            open -b com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda 2>/dev/null || true
-            ;;
-        4)  # Workspace 4 -> Google Chat PWA
+        3)  # Workspace 3 -> Google Chat PWA
             open -b com.google.Chrome.app.pommaclcbfghclhalboakcipcmmndhcj 2>/dev/null || open -a "Google Chat"
             ;;
-        5)  # Workspace 5 -> Duckie PWA
-            open -b com.google.Chrome.app.ahdfkjhgpgcbfkeoehapbdafbjlnpejh 2>/dev/null || open -a "Duckie"
+        4)  # Workspace 4 -> Work web app (Chrome PWA, by bundle id only)
+            open -b com.google.Chrome.app.ghakaadlifcjagbjdhafgpdiagdcidda 2>/dev/null || true
             ;;
-        6)  # Workspace 6 -> YouTube PWA
+        5)  # Workspace 5 -> YouTube PWA
             open -b com.google.Chrome.app.agimnkijcaahngcdmfeangaknmldooml 2>/dev/null || open -a "YouTube"
             ;;
         *)  # Others: unassigned
